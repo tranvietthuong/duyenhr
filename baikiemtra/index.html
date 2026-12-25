@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Danh mục Bài kiểm tra — HR Portal Duyên</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f8f5;
+      --surface: #ffffff;
+      --text: #16261d;
+      --muted: #52685b;
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --primary-soft: #dcfce7;
+      --border: #cfe3d6;
+      --warn-bg: #fffbeb;
+      --warn-bd: #f59e0b;
+      --shadow: 0 8px 24px rgba(21, 128, 61, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14.5px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    nav a:hover { background: var(--primary-soft); color: var(--primary-dark); }
+    nav a.active { background: var(--primary); color: #fff; }
+
+    main {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    .notice {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-bd);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-soft { background: var(--primary-soft); color: var(--primary-dark); }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--bg);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    tr:hover td { background: #f8fcf9; }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px 20px;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a href="../index.html" class="brand">
+        <span class="brand-badge">D</span>
+        <span>HR Portal — Duyên</span>
+      </a>
+      <nav>
+        <a href="../index.html">Trang chủ</a>
+        <a href="../tailieu/index.html">Tài liệu</a>
+        <a href="./index.html" class="active">Bài kiểm tra</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="notice" id="fileNotice">
+      Đang mở qua <code>file://</code>: bấm <strong>Nạp lại danh mục</strong> để đọc <code>Danhmuc.xlsx</code> mới nhất từ đĩa.
+    </div>
+
+    <section class="card">
+      <div style="margin-bottom:12px;">
+        <strong id="statusText">Đang tải Danhmuc.xlsx...</strong>
+      </div>
+
+      <div class="toolbar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-primary btn-sm" id="reloadBtn">Nạp lại danh mục</button>
+          <input type="file" id="manualXlsxInput" accept=".xlsx,.xls" style="display:none;" />
+          <a class="btn btn-soft btn-sm" href="./Danhmuc.xlsx" download>Tải Danhmuc.xlsx gốc</a>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:70px;">STT</th>
+              <th>Tên bài kiểm tra</th>
+              <th>Nội dung</th>
+              <th>Ghi chú</th>
+              <th style="width:150px;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 HR Portal — Giám đốc Nhân sự: Duyên. Thư mục: <code>baikiemtra/</code>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "hr_portal_baikiemtra_danhmuc_v3";
+    const FALLBACK_ROWS = [
+      { stt: "1", title: "Bài kiểm tra 1", content: "Nội dung bài kiểm tra 1", folder: "Baikiemtra1", url: "./Baikiemtra1/index.html", note: "" },
+      { stt: "2", title: "Bài kiểm tra 2", content: "Nội dung bài kiểm tra 2", folder: "Baikiemtra2", url: "./Baikiemtra2/index.html", note: "" },
+      { stt: "3", title: "Bài kiểm tra 3", content: "Nội dung bài kiểm tra 3", folder: "Baikiemtra3", url: "./Baikiemtra3/index.html", note: "" },
+      { stt: "4", title: "Bài kiểm tra 4", content: "Nội dung bài kiểm tra 4", folder: "Baikiemtra4", url: "./Baikiemtra4/index.html", note: "" },
+      { stt: "5", title: "Bài kiểm tra 5", content: "Nội dung bài kiểm tra 5", folder: "Baikiemtra5", url: "./Baikiemtra5/index.html", note: "" },
+      { stt: "6", title: "Bài kiểm tra 6", content: "Nội dung bài kiểm tra 6", folder: "Baikiemtra6", url: "./Baikiemtra6/index.html", note: "" }
+    ];
+
+    let rows = [];
+    const tableBody = document.getElementById("tableBody");
+    const statusText = document.getElementById("statusText");
+    const fileNotice = document.getElementById("fileNotice");
+    const manualXlsxInput = document.getElementById("manualXlsxInput");
+
+    function resolveTarget(stt, content) {
+      const raw = String(content || "").trim();
+      const defaultFolder = `Baikiemtra${stt || "1"}`;
+
+      if (!raw || /^nội dung\s+bài kiểm tra/i.test(raw)) {
+        return { folder: defaultFolder, url: `./${defaultFolder}/index.html` };
+      }
+      if (/^https?:\/\//i.test(raw)) {
+        return { folder: raw, url: raw };
+      }
+      const clean = raw.replace(/^\.?\//, "").replace(/\/+$/, "");
+      if (clean.toLowerCase().endsWith(".html")) {
+        const folder = clean.replace(/\/index\.html$/i, "") || defaultFolder;
+        return { folder, url: `./${clean}` };
+      }
+      return { folder: clean, url: `./${encodeURIComponent(clean)}/index.html` };
+    }
+
+    function saveSnapshot(sourceLabel) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          savedAt: new Date().toLocaleString("vi-VN"),
+          sourceLabel,
+          rows
+        }));
+      } catch (_) {}
+    }
+
+    function loadSnapshot() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.rows) && parsed.rows.length > 0) return parsed;
+      } catch (_) {}
+      return null;
+    }
+
+    function parseWorkbook(arrayBuffer) {
+      const wb = XLSX.read(arrayBuffer, { type: "array" });
+      const sheetName = wb.SheetNames.includes("Danhmuc") ? "Danhmuc" : wb.SheetNames[0];
+      const ws = wb.Sheets[sheetName];
+      const raw = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+      let headerIdx = raw.findIndex(r =>
+        r.some(c => {
+          const s = String(c).toLowerCase();
+          return s.includes("tên bài kiểm tra") || s.includes("nội dung") || s.includes("stt");
+        })
+      );
+      if (headerIdx === -1) headerIdx = 0;
+
+      const parsed = [];
+      for (let i = headerIdx + 1; i < raw.length; i++) {
+        const r = raw[i];
+        const stt = String(r[0] ?? "").trim();
+        const title = String(r[1] ?? "").trim();
+        const content = String(r[2] ?? "").trim();
+        const note = String(r[3] ?? "").trim();
+
+        if (!title && !content) continue;
+        const resolvedStt = stt || String(parsed.length + 1);
+        const { folder, url } = resolveTarget(resolvedStt, content);
+
+        parsed.push({
+          stt: resolvedStt,
+          title: title || folder,
+          content: content || `${folder}/index.html`,
+          folder,
+          url,
+          note
+        });
+      }
+      return parsed;
+    }
+
+    function renderTable() {
+      if (rows.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">Chưa có dữ liệu danh mục.</td></tr>`;
+        return;
+      }
+
+      tableBody.innerHTML = rows.map(row => `
+        <tr>
+          <td><strong>${row.stt}</strong></td>
+          <td>${row.title} <span class="badge">TEST</span></td>
+          <td>${row.content}</td>
+          <td>${row.note || "—"}</td>
+          <td>
+            <a class="btn btn-primary btn-sm" href="${row.url}">Làm bài</a>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadExcelAuto() {
+      const isFileProtocol = location.protocol === "file:";
+      try {
+        const res = await fetch(`./Danhmuc.xlsx?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const buf = await res.arrayBuffer();
+        rows = parseWorkbook(buf);
+        saveSnapshot("Danhmuc.xlsx");
+        statusText.textContent = `Đã đọc ${rows.length} bài kiểm tra từ Danhmuc.xlsx (${new Date().toLocaleTimeString("vi-VN")})`;
+        fileNotice.style.display = "none";
+      } catch (_) {
+        const snap = loadSnapshot();
+        if (snap) {
+          rows = snap.rows;
+          statusText.textContent = `Đang hiển thị ${rows.length} bài từ bộ nhớ tạm (${snap.savedAt}) — bấm "Nạp lại danh mục" để đọc file Excel mới nhất.`;
+        } else {
+          rows = FALLBACK_ROWS.map(r => ({ ...r }));
+          statusText.textContent = `Đang hiển thị danh sách dự phòng (${rows.length} bài) — bấm "Nạp lại danh mục" để chọn Danhmuc.xlsx.`;
+        }
+        fileNotice.style.display = isFileProtocol ? "block" : "none";
+      }
+      renderTable();
+    }
+
+    document.getElementById("reloadBtn").addEventListener("click", () => {
+      if (location.protocol !== "file:") {
+        loadExcelAuto();
+        return;
+      }
+      manualXlsxInput.value = "";
+      manualXlsxInput.click();
+    });
+
+    manualXlsxInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      rows = parseWorkbook(buf);
+      saveSnapshot(file.name);
+      statusText.textContent = `Đã nạp lại ${rows.length} bài từ ${file.name} (${new Date().toLocaleTimeString("vi-VN")})`;
+      fileNotice.style.display = "none";
+      renderTable();
+    });
+
+    loadExcelAuto();
+  </script>
+</body>
+</html>

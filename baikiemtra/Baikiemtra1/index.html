@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài kiểm tra - Cổng Nhân Sự</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f8f5;
+      --surface: #ffffff;
+      --text: #16261d;
+      --muted: #52685b;
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --primary-soft: #dcfce7;
+      --border: #cfe3d6;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #78350f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 60px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(21, 128, 61, 0.06);
+    }
+    h1 { font-size: 22px; color: var(--primary-dark); margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+    }
+    .field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+    }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin-top: 16px;
+    }
+    button, .btn-link {
+      border: none; border-radius: 10px; padding: 10px 16px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-outline {
+      background: #fff; color: var(--primary-dark);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--primary-soft); }
+
+    .q-item {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      transition: border-color 0.2s;
+    }
+    .q-item.is-correct { border-color: #16a34a; }
+    .q-item.is-wrong { border-color: var(--danger); }
+    .q-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      font-weight: 700; margin-bottom: 12px; font-size: 16px;
+    }
+    .q-tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .q-score {
+      background: var(--primary-soft); color: var(--primary-dark);
+      padding: 3px 10px; border-radius: 999px; font-size: 12px;
+      white-space: nowrap; height: fit-content;
+    }
+    .q-status {
+      padding: 3px 10px; border-radius: 999px; font-size: 12px;
+      font-weight: 700; white-space: nowrap; display: none;
+    }
+    .q-status.ok { display: inline-block; background: #16a34a; color: #fff; }
+    .q-status.bad { display: inline-block; background: var(--danger); color: #fff; }
+    .q-status.none { display: inline-block; background: #64748b; color: #fff; }
+
+    .opt {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: 8px; cursor: pointer;
+    }
+    .opt input { accent-color: var(--primary); transform: scale(1.15); }
+    .opt.correct { background: var(--primary-soft); border-color: #16a34a; font-weight: 600; }
+    .opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+    .opt-tag {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .opt-tag.ok { background: #16a34a; color: #fff; }
+    .opt-tag.bad { background: var(--danger); color: #fff; }
+
+    .feedback-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .feedback-box.ok {
+      display: block;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #166534;
+    }
+    .feedback-box.bad {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .result-panel {
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      display: none;
+    }
+    .result-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+    .result-meta {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.65;
+      margin-bottom: 10px;
+    }
+    .summary-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin: 10px 0 12px;
+    }
+    .summary-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .summary-box.ok-box { border-color: #86efac; }
+    .summary-box.bad-box { border-color: #fca5a5; }
+    .badge-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .badge.ok { background: #16a34a; color: #fff; }
+    .badge.bad { background: var(--danger); color: #fff; }
+    .badge.none { background: #64748b; color: #fff; }
+
+    .note {
+      margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+      background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text);
+      font-size: 13px; line-height: 1.5;
+    }
+    .note.ok {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 id="pageTitle">Bài kiểm tra 1</h1>
+      <p class="sub">
+        Dữ liệu câu hỏi tải từ <code id="excelNameLabel">baikiemtra1.xlsx</code>. Nhập đầy đủ thông tin người thi rồi bấm <strong>Nộp bài &amp; chấm điểm</strong> để xem tổng điểm, danh sách câu đúng/sai và lưu kết quả về Google Sheet.
+      </p>
+
+      <div class="info-grid">
+        <div class="field">
+          <label for="testNumber">Bài kiểm tra số mấy *</label>
+          <input type="text" id="testNumber" value="Bài kiểm tra 1" placeholder="Ví dụ: Bài kiểm tra 1" required />
+        </div>
+        <div class="field">
+          <label for="fullName">Họ và tên người thi *</label>
+          <input type="text" id="fullName" placeholder="Ví dụ: Nguyễn Văn A" required />
+        </div>
+        <div class="field">
+          <label for="empCode">Mã số / Bộ phận người thi *</label>
+          <input type="text" id="empCode" placeholder="Ví dụ: NV001 - QA" required />
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn-primary" id="btnSubmit" onclick="gradeAndSave()">Nộp bài &amp; chấm điểm</button>
+        <button class="btn-outline" onclick="resetQuiz()">Làm lại</button>
+        <button class="btn-outline" onclick="loadExcel(true)">Tải lại Excel</button>
+        <label class="btn-outline" style="cursor:pointer;">
+          Chọn file .xlsx offline
+          <input type="file" id="fileInput" accept=".xlsx,.xls" hidden onchange="readLocalFile(event)" />
+        </label>
+        <a class="btn-link btn-outline" id="sheetLinkBtn" href="https://docs.google.com/spreadsheets/d/1K0xHOmeTz3U1zutSS09YcedzOtTEtcprFlCvYuNvSls/edit?usp=sharing" target="_blank" rel="noopener">
+          Mở bảng điểm Google Sheet
+        </a>
+      </div>
+
+      <div id="resultPanel" class="result-panel">
+        <div class="result-title" id="resultTitle"></div>
+        <div class="result-meta" id="resultMeta"></div>
+        <div class="summary-split">
+          <div class="summary-box ok-box" id="correctSummaryBox"></div>
+          <div class="summary-box bad-box" id="wrongSummaryBox"></div>
+        </div>
+        <div class="sub" style="font-size:12px;margin-bottom:4px;">Bấm vào từng câu bên dưới để cuộn nhanh tới câu đó:</div>
+        <div class="badge-list" id="resultBadges"></div>
+      </div>
+
+      <div id="statusBox" class="note" style="display:none;"></div>
+    </div>
+
+    <div id="quizContainer"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CẤU HÌNH BÀI KIỂM TRA & BẢNG CHẤM ĐIỂM GOOGLE SHEET
+    // =========================================================================
+    const EXCEL_FILE = "baikiemtra1.xlsx";
+    const DEFAULT_TEST_NAME = "Bài kiểm tra 1";
+
+    const SHEET_ID = "1K0xHOmeTz3U1zutSS09YcedzOtTEtcprFlCvYuNvSls";
+    const SHEET_VIEW_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit?usp=sharing`;
+
+    const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyAtE0Jl3s_hoMjxVFwfuBWO6XAdPXCpDSb8FmBTM1aIxpvi1mq2u9hMaAI2uaFyiqN/exec";
+    // =========================================================================
+
+    const testNumberInput = document.getElementById("testNumber");
+    const pageTitleEl = document.getElementById("pageTitle");
+
+    pageTitleEl.textContent = DEFAULT_TEST_NAME;
+    document.title = `${DEFAULT_TEST_NAME} - Cổng Nhân Sự`;
+    testNumberInput.value = DEFAULT_TEST_NAME;
+    document.getElementById("excelNameLabel").textContent = EXCEL_FILE;
+    document.getElementById("sheetLinkBtn").href = SHEET_VIEW_URL;
+
+    testNumberInput.addEventListener("input", () => {
+      const val = testNumberInput.value.trim() || DEFAULT_TEST_NAME;
+      pageTitleEl.textContent = val;
+      document.title = `${val} - Cổng Nhân Sự`;
+    });
+
+    let questions = [];
+    let lastSubmittedFingerprint = "";
+
+    function normalizeKey(k) {
+      return String(k || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function parseCorrectIndex(row, rawOptions) {
+      const colAnswer = row["đáp án đúng"] ?? row["dap an dung"] ?? row["đáp án"] ?? "";
+      const ansText = String(colAnswer).trim().toUpperCase();
+      const mapLetter = { A: 0, B: 1, C: 2, D: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+      if (ansText in mapLetter) return mapLetter[ansText];
+
+      for (let i = 0; i < rawOptions.length; i++) {
+        if (/^\s*\*/.test(rawOptions[i]) || /\[đúng\]/i.test(rawOptions[i])) {
+          return i;
+        }
+      }
+      return -1;
+    }
+
+    function cleanOptionText(text) {
+      return String(text ?? "")
+        .replace(/^\s*\*\s*/, "")
+        .replace(/\[đúng\]/ig, "")
+        .trim();
+    }
+
+    function buildQuestionsFromRows(rows) {
+      questions = rows
+        .map((raw, idx) => {
+          const row = {};
+          Object.keys(raw).forEach((k) => { row[normalizeKey(k)] = raw[k]; });
+
+          const sttRaw = String(row["stt"] ?? "").trim();
+          if (sttRaw.toLowerCase() === "tổng" || sttRaw.toLowerCase() === "tong") return null;
+
+          const content = String(
+            row["nội dung câu hỏi"] ?? row["noi dung cau hoi"] ?? row["câu hỏi"] ?? ""
+          ).trim();
+          if (!content) return null;
+
+          const rawOpts = [
+            row["đáp an 1"] ?? row["đáp án 1"] ?? row["dap an 1"] ?? "",
+            row["đáp an 2"] ?? row["đáp án 2"] ?? row["dap an 2"] ?? "",
+            row["đáp an 3"] ?? row["đáp án 3"] ?? row["dap an 3"] ?? "",
+            row["đáp an 4"] ?? row["đáp án 4"] ?? row["dap an 4"] ?? ""
+          ];
+
+          const correctIdx = parseCorrectIndex(row, rawOpts);
+          const options = rawOpts.map(cleanOptionText).filter((v) => v !== "");
+          const score = Number(row["điểm"] ?? row["diem"] ?? 1) || 1;
+          const stt = sttRaw || (idx + 1);
+          const explanation = String(
+            row["giải thích (tùy chọn)"] ?? row["giải thích"] ?? row["giai thich"] ?? ""
+          ).trim();
+
+          return { stt, content, options, correctIdx, score, explanation };
+        })
+        .filter(Boolean);
+
+      renderQuiz();
+
+      const missingKey = questions.filter((q) => q.correctIdx === -1).map((q) => `Câu ${q.stt}`);
+      if (questions.length && missingKey.length === questions.length) {
+        showStatus("Lưu ý: File Excel hiện chưa điền cột 'đáp án đúng' (A/B/C/D). Bạn hãy điền đáp án trong Excel rồi tải lại để chấm điểm đúng/sai.", false);
+      } else if (missingKey.length > 0) {
+        showStatus(`Lưu ý: Các câu chưa có đáp án đúng trong Excel: ${missingKey.join(", ")}.`, false);
+      } else {
+        document.getElementById("statusBox").style.display = "none";
+      }
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById("quizContainer");
+      document.getElementById("resultPanel").style.display = "none";
+
+      if (!questions.length) {
+        container.innerHTML = `<div class="card"><p class="sub">Chưa có câu hỏi nào trong <code>${EXCEL_FILE}</code>. Hãy nhập dữ liệu từ dòng 2 trở xuống rồi lưu file.</p></div>`;
+        return;
+      }
+
+      const labels = ["A", "B", "C", "D"];
+      container.innerHTML = questions.map((q, qIdx) => `
+        <div class="q-item" id="q-${qIdx}">
+          <div class="q-head">
+            <div>Câu ${q.stt}: ${escapeHtml(q.content)}</div>
+            <div class="q-tags">
+              <span class="q-status" id="qstatus-${qIdx}"></span>
+              <span class="q-score">${q.score} điểm</span>
+            </div>
+          </div>
+          ${q.options.map((opt, oIdx) => `
+            <label class="opt" id="opt-${qIdx}-${oIdx}">
+              <input type="radio" name="q${qIdx}" value="${oIdx}" />
+              <span><strong>${labels[oIdx]}.</strong> ${escapeHtml(opt)}</span>
+              <span class="opt-tag" id="opttag-${qIdx}-${oIdx}"></span>
+            </label>
+          `).join("")}
+          <div class="feedback-box" id="fb-${qIdx}"></div>
+        </div>
+      `).join("");
+    }
+
+    async function gradeAndSave() {
+      const testNumber = testNumberInput.value.trim();
+      const fullName = document.getElementById("fullName").value.trim();
+      const empCode = document.getElementById("empCode").value.trim();
+
+      if (!testNumber || !fullName || !empCode) {
+        showStatus("Vui lòng nhập đầy đủ: Bài kiểm tra số mấy, Họ và tên người thi, và Mã số / Bộ phận trước khi nộp bài.", false);
+        return;
+      }
+      if (!questions.length) {
+        showStatus("Chưa có câu hỏi để nộp bài.", false);
+        return;
+      }
+
+      const labels = ["A", "B", "C", "D"];
+      let earned = 0;
+      let total = 0;
+      const correctList = [];
+      const wrongList = [];
+      const details = [];
+      const badgesHtml = [];
+
+      questions.forEach((q, qIdx) => {
+        total += q.score;
+        const selected = document.querySelector(`input[name="q${qIdx}"]:checked`);
+        const chosen = selected ? Number(selected.value) : -1;
+
+        const qCard = document.getElementById(`q-${qIdx}`);
+        const qStatus = document.getElementById(`qstatus-${qIdx}`);
+        const fbBox = document.getElementById(`fb-${qIdx}`);
+
+        qCard.classList.remove("is-correct", "is-wrong");
+        q.options.forEach((_, oIdx) => {
+          const el = document.getElementById(`opt-${qIdx}-${oIdx}`);
+          const tag = document.getElementById(`opttag-${qIdx}-${oIdx}`);
+          el.classList.remove("correct", "wrong");
+          tag.className = "opt-tag";
+          tag.textContent = "";
+
+          if (q.correctIdx === oIdx) {
+            el.classList.add("correct");
+            tag.classList.add("ok");
+            tag.textContent = "Đáp án đúng";
+          }
+          if (chosen === oIdx && q.correctIdx !== -1 && chosen !== q.correctIdx) {
+            el.classList.add("wrong");
+            tag.classList.add("bad");
+            tag.textContent = "Bạn chọn sai";
+          }
+        });
+
+        const chosenLabel = chosen >= 0 ? labels[chosen] : "Bỏ trống";
+        const isCorrect = q.correctIdx !== -1 && chosen === q.correctIdx;
+
+        if (q.correctIdx === -1) {
+          qStatus.className = "q-status none";
+          qStatus.textContent = "Chưa có đáp án";
+          fbBox.className = "feedback-box";
+          fbBox.textContent = "";
+          badgesHtml.push(`<a href="#q-${qIdx}" class="badge none">Câu ${q.stt}: ${chosenLabel}</a>`);
+          details.push(`Câu ${q.stt}: ${chosenLabel} (Chưa có đáp án)`);
+        } else if (isCorrect) {
+          earned += q.score;
+          correctList.push(`Câu ${q.stt}`);
+          qCard.classList.add("is-correct");
+          qStatus.className = "q-status ok";
+          qStatus.textContent = `✓ ĐÚNG (+${q.score}đ)`;
+          fbBox.className = "feedback-box ok";
+          fbBox.innerHTML = `<strong>Chính xác!</strong> Bạn đã chọn đáp án ${labels[chosen]}.` + (q.explanation ? `<br/><em>Giải thích:</em> ${escapeHtml(q.explanation)}` : "");
+          badgesHtml.push(`<a href="#q-${qIdx}" class="badge ok">Câu ${q.stt}: Đúng (${chosenLabel})</a>`);
+          details.push(`Câu ${q.stt}: ${chosenLabel} (Đúng)`);
+        } else {
+          wrongList.push(`Câu ${q.stt}`);
+          qCard.classList.add("is-wrong");
+          qStatus.className = "q-status bad";
+          qStatus.textContent = "✗ SAI (0đ)";
+          fbBox.className = "feedback-box bad";
+          const chosenText = chosen >= 0 ? `Bạn chọn <strong>${labels[chosen]}</strong>` : `Bạn <strong>bỏ trống</strong>`;
+          fbBox.innerHTML = `${chosenText}. Đáp án đúng là <strong>${labels[q.correctIdx]}</strong>.` + (q.explanation ? `<br/><em>Giải thích:</em> ${escapeHtml(q.explanation)}` : "");
+          badgesHtml.push(`<a href="#q-${qIdx}" class="badge bad">Câu ${q.stt}: Sai (${chosenLabel} → ${labels[q.correctIdx]})</a>`);
+          details.push(`Câu ${q.stt}: ${chosenLabel} (Sai - ĐA: ${labels[q.correctIdx]})`);
+        }
+      });
+
+      const hasKey = questions.some((q) => q.correctIdx !== -1);
+      const pct = total > 0 ? Math.round((earned / total) * 100) : 0;
+
+      document.getElementById("resultPanel").style.display = "block";
+      document.getElementById("resultTitle").textContent = hasKey
+        ? `Tổng điểm: ${earned} / ${total} điểm (${pct}%)`
+        : `Đã ghi nhận bài làm (chưa điền cột đáp án đúng trong Excel)`;
+
+      document.getElementById("resultMeta").innerHTML =
+        `<strong>Bài kiểm tra:</strong> ${escapeHtml(testNumber)} &nbsp;|&nbsp; ` +
+        `<strong>Người thi:</strong> ${escapeHtml(fullName)} (${escapeHtml(empCode)})`;
+
+      document.getElementById("correctSummaryBox").innerHTML =
+        `<strong style="color:#166534;">Câu làm đúng (${correctList.length}):</strong><br/>` +
+        (correctList.length ? correctList.join(", ") : "Không có");
+
+      document.getElementById("wrongSummaryBox").innerHTML =
+        `<strong style="color:#991b1b;">Câu làm sai / bỏ trống (${wrongList.length}):</strong><br/>` +
+        (wrongList.length ? wrongList.join(", ") : "Không có");
+
+      document.getElementById("resultBadges").innerHTML = badgesHtml.join("");
+
+      const payload = {
+        sheetId: SHEET_ID,
+        testNumber,
+        fullName,
+        empCode,
+        score: earned,
+        totalScore: total,
+        percent: pct,
+        correctCount: correctList.length,
+        wrongCount: wrongList.length,
+        correctQuestions: correctList.join(", "),
+        wrongQuestions: wrongList.join(", "),
+        answersText: details.join(" | ")
+      };
+
+      const fingerprint = JSON.stringify({
+        testNumber,
+        fullName,
+        empCode,
+        answersText: payload.answersText
+      });
+
+      if (fingerprint === lastSubmittedFingerprint) {
+        showStatus("Bài làm này đã được gửi về Google Sheet rồi. Bấm 'Làm lại' hoặc đổi đáp án/thông tin nếu muốn nộp lượt mới.", true);
+        return;
+      }
+
+      const btn = document.getElementById("btnSubmit");
+      btn.disabled = true;
+      showStatus("Đang lưu điểm và kết quả về Google Sheet...", false);
+
+      try {
+        await fetch(SHEET_WEBAPP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        lastSubmittedFingerprint = fingerprint;
+        showStatus("Đã nộp bài, hiện kết quả và gửi điểm về Google Sheet thành công.", true);
+      } catch (err) {
+        showStatus("Lỗi kết nối khi gửi về Google Sheet: " + err.message, false);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function resetQuiz() {
+      renderQuiz();
+      lastSubmittedFingerprint = "";
+      document.getElementById("statusBox").style.display = "none";
+    }
+
+    function showStatus(msg, isOk = false) {
+      const box = document.getElementById("statusBox");
+      box.style.display = "block";
+      box.className = isOk ? "note ok" : "note";
+      box.textContent = msg;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function parseWorkbookBuffer(buffer) {
+      const wb = XLSX.read(buffer, { type: "array" });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+      buildQuestionsFromRows(rows);
+    }
+
+    async function loadExcel(bustCache = false) {
+      const url = `./${EXCEL_FILE}${bustCache ? `?v=${Date.now()}` : ""}`;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = await res.arrayBuffer();
+        parseWorkbookBuffer(buf);
+      } catch (err) {
+        showStatus(
+          `Không tự đọc được ${EXCEL_FILE} (nếu đang mở trực tiếp file:// trên trình duyệt, hãy chạy Live Server / đẩy lên GitHub Pages hoặc bấm 'Chọn file .xlsx offline').`,
+          false
+        );
+      }
+    }
+
+    function readLocalFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => parseWorkbookBuffer(new Uint8Array(e.target.result));
+      reader.readAsArrayBuffer(file);
+    }
+
+    loadExcel(false);
+  </script>
+</body>
+</html>

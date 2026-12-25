@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho Tài Liệu HR &amp; Đào Tạo — Duyên</title>
+  <style>
+    :root {
+      --bg: #f4f8f5;
+      --surface: #ffffff;
+      --text: #16261d;
+      --muted: #52685b;
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --primary-soft: #dcfce7;
+      --border: #cfe3d6;
+      --shadow: 0 8px 24px rgba(21, 128, 61, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navigation */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14.5px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    nav a:hover {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    nav a.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Main */
+    main {
+      flex: 1;
+      max-width: 1060px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border-radius: 20px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: 26px;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      font-size: 14.5px;
+      opacity: 0.92;
+      max-width: 720px;
+    }
+
+    /* Controls */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14.5px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Grid */
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .doc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .doc-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .doc-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .file-type {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .doc-card h3 {
+      font-size: 16.5px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .doc-card p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .doc-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--bg);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .btn-open {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+
+    .doc-card:hover .btn-open {
+      background: var(--primary-dark);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px 20px;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a href="../index.html" class="brand">
+        <span class="brand-badge">D</span>
+        <span>HR Portal — Duyên</span>
+      </a>
+      <nav>
+        <a href="../index.html">Trang chủ</a>
+        <a href="./index.html" class="active">Tài liệu</a>
+        <a href="../baikiemtra/index.html">Bài kiểm tra</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Kho Tài Liệu Quản Lý Nhân Sự &amp; Đào Tạo</h1>
+      <p>
+        Tổng hợp quy trình (SOP), biểu mẫu nhân sự, cẩm nang hội nhập và giáo trình đào tạo nội bộ.
+        Bấm vào từng mục để mở trang danh mục <strong>index.html</strong> của thư mục đó.
+      </p>
+    </section>
+
+    <section class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Tìm tên mục tài liệu, mô tả..." />
+      </div>
+      <div class="filter-pills" id="filterPills">
+        <button class="pill active" data-cat="Tất cả">Tất cả</button>
+        <button class="pill" data-cat="Quy trình & SOP">Quy trình &amp; SOP</button>
+        <button class="pill" data-cat="Đào tạo & Hội nhập">Đào tạo &amp; Hội nhập</button>
+        <button class="pill" data-cat="Tuyển dụng & Biểu mẫu">Tuyển dụng &amp; Biểu mẫu</button>
+        <button class="pill" data-cat="Chính sách & Đánh giá">Chính sách &amp; Đánh giá</button>
+      </div>
+    </section>
+
+    <section class="doc-grid" id="docGrid"></section>
+  </main>
+
+  <footer>
+    © 2026 HR Portal — Giám đốc Nhân sự: Duyên. Lưu trữ tại thư mục tailieu/.
+  </footer>
+
+  <script>
+    // =========================================================================
+    // DANH SÁCH THƯ MỤC TÀI LIỆU
+    // Bấm vào thẻ nào sẽ mở thẳng ./ten-thu-muc/index.html cùng tab
+    // =========================================================================
+    const DOCUMENTS = [
+      {
+        title: "Sổ tay Nhân viên & Nội quy Lao động",
+        category: "Chính sách & Đánh giá",
+        type: "Thư mục PDF",
+        date: "2026",
+        desc: "Quy định chung, văn hóa doanh nghiệp, giờ làm việc, nghỉ phép và chế độ phúc lợi.",
+        url: "./sotaynhanvienvanoiquyladong/index.html"
+      },
+      {
+        title: "Quy trình Tuyển dụng & Tiếp nhận Nhân sự (SOP)",
+        category: "Quy trình & SOP",
+        type: "Thư mục PDF",
+        date: "2026",
+        desc: "Các bước từ đề xuất tuyển dụng, phỏng vấn, thư mời nhận việc đến bàn giao thử việc.",
+        url: "./Quy%20tr%C3%ACnh%20Tuy%E1%BB%83n%20d%E1%BB%A5ng%20%26%20Ti%E1%BA%BFp%20nh%E1%BA%ADn%20Nh%C3%A2n%20s%E1%BB%B1%20(SOP)/index.html"
+      },
+      {
+        title: "Tài liệu Đào tạo Hội nhập Nhân viên mới",
+        category: "Đào tạo & Hội nhập",
+        type: "Thư mục PDF",
+        date: "2026",
+        desc: "Slide định hướng cho nhân sự mới trong ngày đầu nhận việc và tổng quan bộ máy tổ chức.",
+        url: "./T%C3%A0i%20li%E1%BB%87u%20%C4%90%C3%A0o%20t%E1%BA%A1o%20H%E1%BB%99i%20nh%E1%BA%ADp%20Nh%C3%A2n%20vi%C3%AAn%20m%E1%BB%9Bi/index.html"
+      },
+      {
+        title: "Tài liệu Ôn tập Kiểm tra CFA",
+        category: "Đào tạo & Hội nhập",
+        type: "Thư mục PDF",
+        date: "2026",
+        desc: "Kiến thức trọng tâm về Defect code list, nhãn giặt, điều kiện phòng lab và hộp đèn.",
+        url: "./T%C3%A0i%20li%E1%BB%87u%20%C3%94n%20t%E1%BA%ADp%20Ki%E1%BB%83m%20tra%20CFA/index.html"
+      },
+      {
+        title: "Bộ Biểu mẫu Đánh giá Thử việc & KPI",
+        category: "Chính sách & Đánh giá",
+        type: "Thư mục PDF",
+        date: "2026",
+        desc: "Bảng chấm điểm KPI định kỳ, mẫu đánh giá sau thử việc và kế hoạch cải thiện năng lực.",
+        url: "./B%E1%BB%99%20Bi%E1%BB%83u%20m%E1%BA%ABu%20%C4%90%C3%A1nh%20gi%C3%A1%20Th%E1%BB%AD%20vi%E1%BB%87c%20%26%20KPI/index.html"
+      },
+      {
+        title: "Biểu mẫu Phỏng vấn & Đề xuất Tuyển dụng",
+        category: "Tuyển dụng & Biểu mẫu",
+        type: "Thư mục PDF",
+        date: "2026",
+        desc: "Phiếu đánh giá ứng viên theo năng lực, mẫu yêu cầu tuyển dụng gửi phòng Nhân sự.",
+        url: "./Bi%E1%BB%83u%20m%E1%BA%ABu%20Ph%E1%BB%8Fng%20v%E1%BA%A5n%20%26%20%C4%90%E1%BB%81%20xu%E1%BA%A5t%20Tuy%E1%BB%83n%20d%E1%BB%A5ng/index.html"
+      }
+    ];
+
+    const docGrid = document.getElementById("docGrid");
+    const searchInput = document.getElementById("searchInput");
+    const filterPills = document.getElementById("filterPills");
+    let activeCategory = "Tất cả";
+
+    function renderDocs() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = DOCUMENTS.filter((doc) => {
+        const matchCat = activeCategory === "Tất cả" || doc.category === activeCategory;
+        const matchText =
+          !q ||
+          doc.title.toLowerCase().includes(q) ||
+          doc.desc.toLowerCase().includes(q) ||
+          doc.type.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      if (filtered.length === 0) {
+        docGrid.innerHTML = `<div class="empty-state">Không tìm thấy mục tài liệu phù hợp.</div>`;
+        return;
+      }
+
+      docGrid.innerHTML = filtered
+        .map(
+          (doc) => `
+        <a class="doc-card" href="${doc.url}">
+          <div>
+            <div class="doc-meta">
+              <span class="tag">${doc.category}</span>
+              <span class="file-type">${doc.type}</span>
+            </div>
+            <h3>${doc.title}</h3>
+            <p>${doc.desc}</p>
+          </div>
+          <div class="doc-footer">
+            <span>Cập nhật: ${doc.date}</span>
+            <span class="btn-open">Mở danh mục →</span>
+          </div>
+        </a>
+      `
+        )
+        .join("");
+    }
+
+    searchInput.addEventListener("input", renderDocs);
+
+    filterPills.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      filterPills.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      activeCategory = btn.dataset.cat;
+      renderDocs();
+    });
+
+    renderDocs();
+  </script>
+</body>
+</html>
