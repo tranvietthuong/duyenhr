@@ -17,6 +17,7 @@
       --border: #cfe3d6;
       --warn-bg: #fffbeb;
       --warn-bd: #f59e0b;
+      --danger: #dc2626;
       --shadow: 0 8px 24px rgba(21, 128, 61, 0.08);
     }
 
@@ -134,11 +135,16 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: opacity 0.15s, background 0.15s;
     }
 
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-soft { background: var(--primary-soft); color: var(--primary-dark); }
+    .btn-soft:hover { opacity: 0.9; }
+    .btn-score { background: #0f766e; color: #fff; }
+    .btn-score:hover { background: #115e59; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .btn-sm { padding: 6px 12px; font-size: 12.5px; }
 
     .table-wrap { overflow-x: auto; }
@@ -174,6 +180,70 @@
       padding: 2px 8px;
       border-radius: 999px;
       margin-left: 6px;
+    }
+
+    /* Modal nhập mật khẩu */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 380px;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+    }
+
+    .modal h3 {
+      font-size: 17px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .modal p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .modal input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 14.5px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+
+    .modal input[type="password"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 12.5px;
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
 
     footer {
@@ -217,6 +287,9 @@
           <input type="file" id="manualXlsxInput" accept=".xlsx,.xls" style="display:none;" />
           <a class="btn btn-soft btn-sm" href="./Danhmuc.xlsx" download>Tải Danhmuc.xlsx gốc</a>
         </div>
+        <div>
+          <button class="btn btn-score btn-sm" id="openScoreBtn">🔒 Xem lại điểm (Online)</button>
+        </div>
       </div>
 
       <div class="table-wrap">
@@ -236,12 +309,29 @@
     </section>
   </main>
 
+  <!-- Modal xác thực mật khẩu xem điểm -->
+  <div class="modal-backdrop" id="passwordModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h3 id="modalTitle">Xác thực xem bảng điểm</h3>
+      <p>Nhập mật khẩu quản lý để mở file điểm <strong>Chamdiem</strong> trên Google Sheets:</p>
+      <input type="password" id="scorePassInput" placeholder="Nhập mật khẩu..." autocomplete="off" />
+      <div class="error-msg" id="passError"></div>
+      <div class="modal-actions">
+        <button class="btn btn-outline btn-sm" id="cancelPassBtn" type="button">Hủy</button>
+        <button class="btn btn-primary btn-sm" id="confirmPassBtn" type="button">Mở bảng điểm</button>
+      </div>
+    </div>
+  </div>
+
   <footer>
     © 2026 HR Portal — Giám đốc Nhân sự: Duyên. Thư mục: <code>baikiemtra/</code>
   </footer>
 
   <script>
     const STORAGE_KEY = "hr_portal_baikiemtra_danhmuc_v3";
+    const SCORE_SHEET_URL = "https://docs.google.com/spreadsheets/d/1K0xHOmeTz3U1zutSS09YcedzOtTEtcprFlCvYuNvSls/edit?usp=sharing";
+    const SCORE_PASSWORD = "duyen";
+
     const FALLBACK_ROWS = [
       { stt: "1", title: "Bài kiểm tra 1", content: "Nội dung bài kiểm tra 1", folder: "Baikiemtra1", url: "./Baikiemtra1/index.html", note: "" },
       { stt: "2", title: "Bài kiểm tra 2", content: "Nội dung bài kiểm tra 2", folder: "Baikiemtra2", url: "./Baikiemtra2/index.html", note: "" },
@@ -256,6 +346,50 @@
     const statusText = document.getElementById("statusText");
     const fileNotice = document.getElementById("fileNotice");
     const manualXlsxInput = document.getElementById("manualXlsxInput");
+
+    // Xử lý modal mật khẩu xem điểm
+    const openScoreBtn = document.getElementById("openScoreBtn");
+    const passwordModal = document.getElementById("passwordModal");
+    const scorePassInput = document.getElementById("scorePassInput");
+    const passError = document.getElementById("passError");
+    const cancelPassBtn = document.getElementById("cancelPassBtn");
+    const confirmPassBtn = document.getElementById("confirmPassBtn");
+
+    function openPasswordModal() {
+      scorePassInput.value = "";
+      passError.textContent = "";
+      passwordModal.classList.add("show");
+      setTimeout(() => scorePassInput.focus(), 50);
+    }
+
+    function closePasswordModal() {
+      passwordModal.classList.remove("show");
+    }
+
+    function verifyScorePassword() {
+      const entered = scorePassInput.value.trim();
+      if (entered === SCORE_PASSWORD) {
+        closePasswordModal();
+        window.open(SCORE_SHEET_URL, "_blank", "noopener,noreferrer");
+      } else {
+        passError.textContent = "Mật khẩu không đúng. Vui lòng thử lại.";
+        scorePassInput.focus();
+        scorePassInput.select();
+      }
+    }
+
+    openScoreBtn.addEventListener("click", openPasswordModal);
+    cancelPassBtn.addEventListener("click", closePasswordModal);
+    confirmPassBtn.addEventListener("click", verifyScorePassword);
+
+    scorePassInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verifyScorePassword();
+      if (e.key === "Escape") closePasswordModal();
+    });
+
+    passwordModal.addEventListener("click", (e) => {
+      if (e.target === passwordModal) closePasswordModal();
+    });
 
     function resolveTarget(stt, content) {
       const raw = String(content || "").trim();
