@@ -69,10 +69,10 @@
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
       margin-top: 16px;
     }
-    button, .btn-link {
+    button {
       border: none; border-radius: 10px; padding: 10px 16px;
       font-size: 14px; font-weight: 600; cursor: pointer;
-      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; gap: 6px;
     }
     button:disabled { opacity: 0.65; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
@@ -243,14 +243,6 @@
       <div class="toolbar">
         <button class="btn-primary" id="btnSubmit" onclick="gradeAndSave()">Nộp bài &amp; chấm điểm</button>
         <button class="btn-outline" onclick="resetQuiz()">Làm lại</button>
-        <button class="btn-outline" onclick="loadExcel(true)">Tải lại Excel</button>
-        <label class="btn-outline" style="cursor:pointer;">
-          Chọn file .xlsx offline
-          <input type="file" id="fileInput" accept=".xlsx,.xls" hidden onchange="readLocalFile(event)" />
-        </label>
-        <a class="btn-link btn-outline" id="sheetLinkBtn" href="https://docs.google.com/spreadsheets/d/1K0xHOmeTz3U1zutSS09YcedzOtTEtcprFlCvYuNvSls/edit?usp=sharing" target="_blank" rel="noopener">
-          Mở bảng điểm Google Sheet
-        </a>
       </div>
 
       <div id="resultPanel" class="result-panel">
@@ -278,8 +270,6 @@
     const DEFAULT_TEST_NAME = "Bài kiểm tra 1";
 
     const SHEET_ID = "1K0xHOmeTz3U1zutSS09YcedzOtTEtcprFlCvYuNvSls";
-    const SHEET_VIEW_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit?usp=sharing`;
-
     const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyAtE0Jl3s_hoMjxVFwfuBWO6XAdPXCpDSb8FmBTM1aIxpvi1mq2u9hMaAI2uaFyiqN/exec";
     // =========================================================================
 
@@ -290,7 +280,6 @@
     document.title = `${DEFAULT_TEST_NAME} - Cổng Nhân Sự`;
     testNumberInput.value = DEFAULT_TEST_NAME;
     document.getElementById("excelNameLabel").textContent = EXCEL_FILE;
-    document.getElementById("sheetLinkBtn").href = SHEET_VIEW_URL;
 
     testNumberInput.addEventListener("input", () => {
       const val = testNumberInput.value.trim() || DEFAULT_TEST_NAME;
@@ -592,18 +581,10 @@
         parseWorkbookBuffer(buf);
       } catch (err) {
         showStatus(
-          `Không tự đọc được ${EXCEL_FILE} (nếu đang mở trực tiếp file:// trên trình duyệt, hãy chạy Live Server / đẩy lên GitHub Pages hoặc bấm 'Chọn file .xlsx offline').`,
+          `Không tự đọc được ${EXCEL_FILE} (hãy chạy qua hosting/Live Server để tải câu hỏi tự động).`,
           false
         );
       }
-    }
-
-    function readLocalFile(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => parseWorkbookBuffer(new Uint8Array(e.target.result));
-      reader.readAsArrayBuffer(file);
     }
 
     loadExcel(false);
