@@ -3,18 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Duyên — Giám đốc Nhân sự | Cổng Thông Tin & Đào Tạo</title>
+  <title>Duyên — Giám đốc HD Duyên HR | Cổng Thông Tin &amp; Đào Tạo</title>
   <style>
     :root {
-      --bg: #f4f8f5;
+      --bg: #f3f7f4;
       --surface: #ffffff;
-      --text: #16261d;
-      --muted: #52685b;
-      --primary: #15803d;
-      --primary-dark: #166534;
+      --surface-alt: #f8fbf9;
+      --text: #15251c;
+      --muted: #4f6659;
+      --primary: #14532d;
+      --primary-mid: #15803d;
       --primary-soft: #dcfce7;
-      --border: #cfe3d6;
-      --shadow: 0 8px 24px rgba(21, 128, 61, 0.08);
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --border: #d0e2d6;
+      --shadow-sm: 0 4px 14px rgba(20, 83, 45, 0.05);
+      --shadow-md: 0 14px 34px rgba(20, 83, 45, 0.12);
     }
 
     * {
@@ -23,19 +27,24 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
 
-    /* Navigation */
+    /* Header / Navigation */
     header {
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
@@ -43,9 +52,9 @@
     }
 
     .nav-wrap {
-      max-width: 1060px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 13px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -56,28 +65,38 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       text-decoration: none;
       color: var(--text);
       font-weight: 800;
-      font-size: 18px;
+      font-size: 17.5px;
+      letter-spacing: -0.01em;
     }
 
     .brand-badge {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), #16a34a);
       color: #fff;
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
+      box-shadow: 0 4px 10px rgba(20, 83, 45, 0.22);
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.1;
     }
 
     nav {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
@@ -86,14 +105,14 @@
       color: var(--muted);
       font-weight: 600;
       font-size: 14.5px;
-      padding: 8px 14px;
+      padding: 8px 15px;
       border-radius: 10px;
       transition: background 0.15s, color 0.15s;
     }
 
     nav a:hover {
       background: var(--primary-soft);
-      color: var(--primary-dark);
+      color: var(--primary);
     }
 
     nav a.active {
@@ -101,122 +120,201 @@
       color: #fff;
     }
 
-    /* Main */
+    /* Main Layout */
     main {
       flex: 1;
-      max-width: 1060px;
+      max-width: 1120px;
       width: 100%;
       margin: 0 auto;
-      padding: 28px 20px 56px;
+      padding: 28px 22px 64px;
     }
 
+    /* Hero Section */
     .hero {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      background:
+        radial-gradient(circle at 92% 18%, rgba(251, 191, 36, 0.18), transparent 36%),
+        linear-gradient(130deg, #0f3d22 0%, #15803d 62%, #1d6f42 100%);
       color: #fff;
-      border-radius: 20px;
-      padding: 36px 32px;
+      border-radius: 24px;
+      padding: 38px 36px;
       display: grid;
-      grid-template-columns: 120px 1fr;
-      gap: 24px;
+      grid-template-columns: 188px 1fr;
+      gap: 32px;
       align-items: center;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
     }
 
-    .avatar {
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.18);
-      border: 3px solid rgba(255, 255, 255, 0.75);
-      display: grid;
-      place-items: center;
-      font-size: 44px;
-      font-weight: 800;
-      color: #fff;
+    .portrait-frame {
+      position: relative;
+      width: 188px;
+      height: 224px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.25);
+      background: rgba(255, 255, 255, 0.14);
     }
 
-    .hero h1 {
-      font-size: 30px;
-      margin-bottom: 4px;
+    .portrait-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
     }
 
-    .hero .role {
-      font-size: 16px;
-      opacity: 0.92;
-      font-weight: 600;
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
       margin-bottom: 12px;
     }
 
+    .hero h1 {
+      font-size: 32px;
+      line-height: 1.2;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .hero .role {
+      font-size: 16.5px;
+      font-weight: 600;
+      color: #fde68a;
+      margin-bottom: 14px;
+    }
+
     .hero p {
-      font-size: 15px;
-      opacity: 0.92;
-      max-width: 680px;
+      font-size: 15.2px;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 720px;
     }
 
     .hero-actions {
-      margin-top: 18px;
+      margin-top: 22px;
       display: flex;
       gap: 12px;
       flex-wrap: wrap;
     }
 
     .btn {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       text-decoration: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-weight: 600;
+      padding: 11px 19px;
+      border-radius: 11px;
+      font-weight: 700;
       font-size: 14.5px;
-      transition: transform 0.12s, opacity 0.15s;
+      transition: transform 0.14s, opacity 0.15s, background 0.15s;
     }
 
     .btn:hover {
-      opacity: 0.92;
       transform: translateY(-1px);
+      opacity: 0.96;
     }
 
     .btn-light {
       background: #fff;
-      color: var(--primary-dark);
+      color: var(--primary);
+    }
+
+    .btn-accent {
+      background: #f59e0b;
+      color: #1c1917;
     }
 
     .btn-outline {
-      background: transparent;
+      background: rgba(255, 255, 255, 0.08);
       color: #fff;
-      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+    }
+
+    /* Highlight Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .kpi-label {
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 34px 0 15px;
+      flex-wrap: wrap;
     }
 
     .section-title {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
-      margin: 30px 0 14px;
       color: var(--text);
+    }
+
+    .section-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Grids */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
       gap: 16px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
     }
 
     .card h3 {
-      font-size: 17px;
-      margin-bottom: 8px;
-      color: var(--primary-dark);
+      font-size: 17.5px;
+      margin-bottom: 9px;
+      color: var(--primary);
     }
 
     .card p {
@@ -230,31 +328,52 @@
       justify-content: space-between;
       text-decoration: none;
       color: inherit;
-      transition: border-color 0.15s, transform 0.15s;
+      transition: border-color 0.16s, transform 0.16s, box-shadow 0.16s;
     }
 
     .quick-link:hover {
-      border-color: var(--primary);
-      transform: translateY(-2px);
+      border-color: var(--primary-mid);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
     }
 
     .tag {
       display: inline-block;
       background: var(--primary-soft);
-      color: var(--primary-dark);
+      color: var(--primary);
       font-size: 12px;
       font-weight: 700;
       padding: 3px 10px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 11px;
       width: fit-content;
     }
 
+    .tag-amber {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
     .link-arrow {
-      margin-top: 14px;
+      margin-top: 16px;
       font-size: 14px;
       font-weight: 700;
-      color: var(--primary);
+      color: var(--primary-mid);
+    }
+
+    .pillar-list {
+      list-style: none;
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+      font-size: 14.2px;
+      color: var(--muted);
+    }
+
+    .pillar-list li::before {
+      content: "✓ ";
+      color: var(--primary-mid);
+      font-weight: 800;
     }
 
     .info-list {
@@ -262,35 +381,56 @@
       display: grid;
       gap: 10px;
       font-size: 14.5px;
+      color: var(--muted);
     }
 
     .info-list li strong {
       color: var(--text);
     }
 
+    .quote-banner {
+      margin-top: 24px;
+      background: var(--surface-alt);
+      border-left: 4px solid var(--primary-mid);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 0 16px 16px 0;
+      padding: 18px 22px;
+      color: var(--text);
+      font-size: 15px;
+      font-style: italic;
+    }
+
     footer {
       text-align: center;
-      padding: 18px 20px;
+      padding: 20px;
       font-size: 13px;
       color: var(--muted);
       border-top: 1px solid var(--border);
       background: var(--surface);
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 740px) {
       .hero {
         grid-template-columns: 1fr;
         text-align: center;
-        padding: 28px 20px;
+        padding: 30px 22px;
       }
-      .avatar {
+      .portrait-frame {
         margin: 0 auto;
-        width: 96px;
-        height: 96px;
-        font-size: 36px;
+        width: 164px;
+        height: 200px;
+      }
+      .hero p {
+        margin: 0 auto;
       }
       .hero-actions {
         justify-content: center;
+      }
+      .section-head {
+        flex-direction: column;
+        align-items: flex-start;
       }
     }
   </style>
@@ -299,8 +439,11 @@
   <header>
     <div class="nav-wrap">
       <a href="./index.html" class="brand">
-        <span class="brand-badge">D</span>
-        <span>HR Portal — Duyên</span>
+        <span class="brand-badge">HD</span>
+        <span>
+          HD Duyên HR
+          <span class="brand-sub">Cổng Nhân Sự &amp; Đào Tạo Nội Bộ</span>
+        </span>
       </a>
       <nav>
         <a href="./index.html" class="active">Trang chủ</a>
@@ -311,80 +454,127 @@
   </header>
 
   <main>
-    <!-- Hero / Giới thiệu -->
+    <!-- Hero / Chân dung Giám đốc HD Duyên HR -->
     <section class="hero">
-      <div class="avatar" aria-label="Ảnh đại diện">D</div>
+      <div class="portrait-frame">
+        <img src="./chandung.webp" alt="Chân dung Duyên — Giám đốc HD Duyên HR" />
+      </div>
       <div>
+        <div class="eyebrow">Ban Lãnh Đạo Nhân Sự • HD Duyên HR</div>
         <h1>Duyên</h1>
-        <div class="role">Giám đốc Nhân sự (HR Director)</div>
+        <div class="role">Giám đốc HD Duyên HR</div>
         <p>
-          Chào mừng bạn đến với cổng thông tin nội bộ &amp; đào tạo. Trang web này là nơi tập trung
-          tài liệu chuẩn hóa, quy trình làm việc lưu trữ tại thư mục <strong>tailieu/</strong> và hệ
-          thống bài kiểm tra trắc nghiệm tại <strong>baikiemtra/</strong> có chấm điểm tự động.
+          Đồng hành cùng doanh nghiệp và đội ngũ nhân sự trong việc chuẩn hóa quy trình vận hành,
+          nâng cao chất lượng đào tạo nội bộ và đánh giá năng lực minh bạch. Cổng thông tin
+          <strong>HD Duyên HR</strong> kết nối trực tiếp kho tài liệu tại <strong>tailieu/</strong>
+          và hệ thống bài kiểm tra chấm điểm tự động tại <strong>baikiemtra/</strong>.
         </p>
         <div class="hero-actions">
-          <a href="./tailieu/index.html" class="btn btn-light">Xem kho tài liệu</a>
-          <a href="./baikiemtra/index.html" class="btn btn-outline">Làm bài kiểm tra</a>
+          <a href="./baikiemtra/index.html" class="btn btn-accent">Vào hệ thống bài kiểm tra</a>
+          <a href="./tailieu/index.html" class="btn btn-light">Mở kho tài liệu</a>
+          <a href="#lien-he" class="btn btn-outline">Liên hệ Giám đốc</a>
         </div>
       </div>
     </section>
 
+    <!-- Chỉ số / Điểm nhấn -->
+    <section class="kpi-strip" aria-label="Điểm nhấn hệ thống">
+      <div class="kpi-card">
+        <div class="kpi-val">SOP &amp; Đào tạo</div>
+        <div class="kpi-label">Tài liệu tập trung tại tailieu/</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">Đánh giá tức thì</div>
+        <div class="kpi-label">Chấm điểm &amp; đồng bộ Google Sheet</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">Kiểm soát bảo mật</div>
+        <div class="kpi-label">Xác thực mật khẩu khi xem bảng điểm</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">Minh bạch năng lực</div>
+        <div class="kpi-label">Lộ trình hội nhập &amp; kiểm tra định kỳ</div>
+      </div>
+    </section>
+
     <!-- Truy cập nhanh -->
-    <h2 class="section-title">Truy cập nhanh</h2>
+    <div class="section-head">
+      <h2 class="section-title">Truy cập nhanh</h2>
+      <span class="section-sub">Các phân hệ chính đang vận hành trên cổng HD Duyên HR</span>
+    </div>
     <section class="grid-3">
       <a href="./tailieu/index.html" class="card quick-link">
         <div>
           <span class="tag">tailieu/index.html</span>
-          <h3>Kho Tài Liệu</h3>
-          <p>Tra cứu nhanh SOP, biểu mẫu HR, quy định đào tạo và tài liệu đồng bộ từ thư mục tài liệu trên máy lên GitHub.</p>
+          <h3>Kho Tài Liệu &amp; SOP</h3>
+          <p>Tra cứu sổ tay nhân viên, quy định lao động, biểu mẫu nhân sự và tài liệu đào tạo được cập nhật đồng bộ.</p>
         </div>
-        <span class="link-arrow">Mở trang chủ tài liệu →</span>
+        <span class="link-arrow">Mở kho tài liệu →</span>
       </a>
 
       <a href="./baikiemtra/index.html" class="card quick-link">
         <div>
-          <span class="tag">baikiemtra/index.html</span>
-          <h3>Bài Test &amp; Chấm Điểm</h3>
-          <p>Làm bài kiểm tra trực tuyến (như CFA TEST), tự động chấm điểm ngay khi nộp và lưu kết quả vào bảng tổng hợp.</p>
+          <span class="tag tag-amber">baikiemtra/index.html</span>
+          <h3>Bài Kiểm Tra &amp; Chấm Điểm</h3>
+          <p>Thực hiện bài test trực tuyến theo danh mục Excel, xem phản hồi từng câu ngay khi nộp và lưu điểm về Sheet.</p>
         </div>
-        <span class="link-arrow">Vào trang chủ bài kiểm tra →</span>
+        <span class="link-arrow">Mở danh mục bài kiểm tra →</span>
       </a>
 
-      <div class="card">
+      <div class="card" id="lien-he">
         <div>
-          <span class="tag">Liên hệ</span>
+          <span class="tag">Kết nối</span>
           <h3>Thông tin liên hệ</h3>
           <ul class="info-list">
-            <li><strong>Phụ trách:</strong> Duyên — Giám đốc Nhân sự</li>
-            <li><strong>Email:</strong> <span>email@congty.com</span></li>
-            <li><strong>Điện thoại:</strong> <span>0xxx xxx xxx</span></li>
+            <li><strong>Giám đốc:</strong> Duyên — HD Duyên HR</li>
+            <li><strong>Vai trò:</strong> Điều hành HR, Đào tạo &amp; Đánh giá</li>
+            <li><strong>Email:</strong> <span>hr@duyenhr.vn</span></li>
+            <li><strong>Hỗ trợ:</strong> <span>Trao đổi trực tiếp qua Phòng Nhân sự</span></li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- Giới thiệu chi tiết & Định hướng -->
-    <h2 class="section-title">Về bản thân &amp; Định hướng</h2>
+    <!-- Trụ cột điều hành -->
+    <div class="section-head">
+      <h2 class="section-title">Trụ cột điều hành &amp; Giá trị cốt lõi</h2>
+      <span class="section-sub">Định hướng quản trị nhân sự của Giám đốc HD Duyên HR</span>
+    </div>
     <section class="grid-2">
       <div class="card">
-        <h3>Sứ mệnh công việc</h3>
+        <h3>Chuẩn hóa &amp; Đào tạo thực chiến</h3>
         <p>
-          Xây dựng môi trường làm việc chuyên nghiệp, chuẩn hóa quy trình đào tạo nhân sự và đánh giá
-          năng lực minh bạch dựa trên dữ liệu thực tế.
+          Biến quy trình chuyên môn, kiểm soát chất lượng (QA) và quy định nội bộ thành tài liệu
+          dễ đọc, dễ áp dụng cho từng vị trí ngay từ ngày đầu hội nhập.
         </p>
+        <ul class="pillar-list">
+          <li>Chuẩn hóa danh mục tài liệu &amp; sổ tay nhân viên</li>
+          <li>Rút ngắn thời gian làm quen công việc cho nhân sự mới</li>
+          <li>Cập nhật phiên bản thống nhất trên toàn hệ thống</li>
+        </ul>
       </div>
+
       <div class="card">
-        <h3>Lĩnh vực phụ trách</h3>
+        <h3>Đo lường công bằng &amp; Phát triển bền vững</h3>
         <p>
-          Quản trị nhân sự, tuyển dụng &amp; hội nhập, đào tạo nội bộ (SOP/QA/CFA), đánh giá định kỳ
-          và lưu trữ hồ sơ – kết quả kiểm tra.
+          Kết hợp đào tạo với kiểm tra định kỳ để nhận diện sớm lỗ hổng kiến thức, ghi nhận
+          nỗ lực chính xác và xây dựng đội ngũ kế cận vững vàng.
         </p>
+        <ul class="pillar-list">
+          <li>Chấm điểm tự động, rõ ràng từng câu đúng/sai</li>
+          <li>Lưu trữ lịch sử kết quả tập trung phục vụ đánh giá</li>
+          <li>Bảo vệ quyền truy cập bảng điểm bằng mật khẩu quản lý</li>
+        </ul>
       </div>
     </section>
+
+    <div class="quote-banner">
+      “Quản trị nhân sự hiệu quả không chỉ là giữ vững kỷ luật, mà là trao đúng tài liệu, đúng thước đo để mỗi cá nhân phát huy tối đa năng lực.”
+    </div>
   </main>
 
   <footer>
-    © 2026 HR Portal — Giám đốc Nhân sự: Duyên. Đồng bộ từ thư mục D:\Duyenngo lên GitHub.
+    © 2026 HD Duyên HR — Giám đốc: Duyên. Cổng thông tin &amp; đào tạo nội bộ.
   </footer>
 </body>
 </html>
